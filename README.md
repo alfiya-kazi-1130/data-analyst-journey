@@ -221,3 +221,62 @@ Google Sheets: AVERAGE, MEDIAN, MODE, QUARTILE, STDEV, CORREL, COUNTIF, pivot ta
 ### 4. Mixed practice
 - Standard Class brings the most sales (59% of the total).
 - Consumer customers buying Technology earn the most profit
+
+- # Dynamic Arrays & Multi-Criteria Analysis on Retail Sales Data
+
+## Business Problem / Objective
+Regional and merchandising managers need self-updating reports instead of manual filters and pivot rebuilds: loss-making orders, top customers and products, regional profitability, and sales by region and category. Objective: build formula-driven exception reports and rankings on the Superstore retail dataset (9,993 order lines, 2011-2014, 793 customers, 49 states).
+
+## Tools & Functions Used
+Google Sheets: `FILTER`, `SORT`, `UNIQUE`, `ARRAY_CONSTRAIN`, `SUMIFS`, `COUNTIFS`, `SUMIF`, `ARRAYFORMULA`, `QUERY`, `IFERROR`, `DATE`, `YEAR`, array literals `{ }` for stacking headers and joining columns.
+
+## Day 6: Dynamic arrays and multi-criteria formulas (Google Sheets)
+
+**Workbook:** `Day-7`, tabs Lesson-1(Q1) to Lesson-5
+**Data:** Superstore, 9,993 rows
+
+### Business questions
+1. Which orders lose money, and how deep do the losses go?
+2. Who are our top customers, products and states, and which ones lose money?
+3. How many distinct customers and combinations do we really have?
+4. How do sales, profit and margin compare across region, category and year?
+
+### 1. Filter rows with FILTER
+- Combined conditions with AND (`*`) and OR (`+`), and put the "no match" message in `IFERROR`, because Sheets `FILTER` has no "if empty" argument.
+- 141 Technology orders have a discount above 20% and a negative profit.
+- 120 Central orders shipped Same Day.
+- 547 orders are Tables or Bookcases.
+- 272 orders in 2014 came from Consumer or Corporate customers with sales above 500. The year comes from `YEAR(Order Date)`, because the file has no Year column.
+- 100 California orders have sales of at least 1,000. I used `>=`, because "at least" includes the boundary value.
+
+### 2. Rank with SORT and ARRAY_CONSTRAIN
+- Top order by sales: Sean Miller, 22,638.48.
+- Worst Technology order: a Machines order with a profit of -6,599.98 at a 70% discount.
+- For a list sorted by customer A to Z and then by sales high to low, I used one `SORT` with two key pairs. Nesting two sorts lets the outer sort overwrite the inner one.
+- The sort column is the position inside the range, not the sheet column letter.
+
+### 3. Count distinct values with UNIQUE
+- 49 states, 793 distinct customers (by Customer ID) and 12 Region x Category combinations.
+- 693 customers ordered in 2014. I used `COUNTA(UNIQUE(FILTER(...)))`, which filters first and removes duplicates after.
+- Only 5 customers appear in a single order line (`exactly_once`).
+- I counted combinations with `ROWS`, not `COUNTA`, because `COUNTA` counts cells and doubles the result for two columns.
+- Phones (330,007) and Chairs (328,168) are the top Sub-Categories by sales.
+
+### 4. Multi-criteria totals with SUMIFS and COUNTIFS
+- West Technology: sales 251,991.83 across 599 rows.
+- 586 Consumer rows have a loss and a discount above 30%, with a combined profit of -67,962.
+- Central sales in 2013: 147,429.38, using `">="&DATE(2013,1,1)` and `"<="&DATE(2013,12,31)`.
+- Built a Region x Category grid from one formula with `$A14` and `B$13`. West Technology matches the single-criterion answer, which confirms the grid.
+- West Furniture has the largest Furniture sales (252,613), but its margin is only 4.55%.
+
+### 5. Combined reports: filter, unique, total, sort, top N
+- Top 5 customers by total sales: Sean Miller 25,043; Tamara Chand 19,052; Raymond Buch 15,117; Tom Ashbrook 14,596; Adrian Barton 14,474. Ranking order lines instead gave single biggest orders and a different list.
+- Top 5 West Sub-Categories by profit: Copiers 19,327; Accessories 16,485; Binders 16,097; Paper 12,119; Phones 9,111.
+- Bottom 5 states by profit: Texas -25,729; Ohio -16,959; Pennsylvania -15,560; Illinois -12,608; North Carolina -7,491.
+- 2014 profit margin by region: West 17.5%, East 15.6%, South 7.2%, Central 5.1%.
+- Top 5 West Sub-Categories by sales: Chairs 101,781; Phones 98,684; Tables 84,754; Storage 70,533; Accessories 61,114.
+- `SUMIFS` with a whole list as criteria returned `#VALUE!` in my sheet. I used `SUMIF` for one criterion and `QUERY` for several.
+
+### Tools used
+Google Sheets: `FILTER`, `SORT`, `UNIQUE`, `ARRAY_CONSTRAIN`, `SUMIFS`, `COUNTIFS`, `SUMIF`, `QUERY`, `IFERROR`, `DATE`, `YEAR`, array literals `{ }` for headers
+
