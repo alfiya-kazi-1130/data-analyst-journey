@@ -232,7 +232,7 @@ Google Sheets: `FILTER`, `SORT`, `UNIQUE`, `ARRAY_CONSTRAIN`, `SUMIFS`, `COUNTIF
 
 ## Day 6: Dynamic arrays and multi-criteria formulas (Google Sheets)
 
-**Workbook:** `Day-7`, tabs Lesson-1(Q1) to Lesson-5
+**Workbook:** `Day-6`, tabs Lesson-1(Q1) to Lesson-5
 **Data:** Superstore, 9,993 rows
 
 ### Business questions
@@ -278,5 +278,51 @@ Google Sheets: `FILTER`, `SORT`, `UNIQUE`, `ARRAY_CONSTRAIN`, `SUMIFS`, `COUNTIF
 - `SUMIFS` with a whole list as criteria returned `#VALUE!` in my sheet. I used `SUMIF` for one criterion and `QUERY` for several.
 
 ### Tools used
-Google Sheets: `FILTER`, `SORT`, `UNIQUE`, `ARRAY_CONSTRAIN`, `SUMIFS`, `COUNTIFS`, `SUMIF`, `QUERY`, `IFERROR`, `DATE`, `YEAR`, array literals `{ }` for headers
+Google Sheets: `FILTER`, `SORT`, `UNIQUE`, `ARRAY_CONSTRAIN`, `SUMIFS`, `COUNTIFS`, `SUMIF`, `QUERY`, `IFERROR`, `DATE`, `YEAR`, array
+
+
+#Day 7: Cohort Retention Analysis (Retail / E-Commerce)
+
+## Business Problem / Objective
+Total sales can grow while customers quietly leave. This project measures **how many customers come back after their first purchase**, grouped by the month they joined (cohort), so a retail manager knows when to run retention campaigns.
+
+**Dataset:** Superstore sales, 9,993 order lines, 793 unique customers, Jan 2011 to Dec 2014.
+
+
+## Methodology
+1. **Cohort Month:** found each customer's first order date with `MINIFS`, then converted it to the first day of that month.
+2. **Cohort Age:** calculated months between each order and the customer's first order (Age 0 to 47).
+3. **Cohort Table:** counted **unique customers** for each Cohort Month and Age with `COUNTUNIQUEIFS` (42 cohorts, Ages 0 to 12).
+4. **Retention %:** divided customers at each Age by the cohort's Age 0 size. Future months that have not happened yet were left blank, not 0%.
+5. **Visuals:** built a green color-scale heatmap (Ages 1 to 12) and a line chart of average retention by Age.
+
+## Data Quality Checks
+- **Cohort lookup error:** The first cohort table showed 1,896 customers at Age 0 but only 793 unique customers exist. Root cause: a lookup range without absolute references (`$`) moved down the rows, so 4,121 order rows had the wrong Cohort Month and 630 customers sat in more than one cohort. Fixed with a direct `MINIFS` on locked ranges. After the fix, the Age 0 total matched exactly: 793.
+- **False 1s in the table:** `COUNTA` counted an empty `FILTER` result (`#N/A`) as 1. Replaced with `COUNTUNIQUEIFS`, which returns 0.
+- **Validation:** Months Since First Purchase min = 0, max = 47, negative rows = 0.
+
+## Key Findings
+| Metric | Result |
+|---|---|
+| Order lines in a customer's first month | 1,687 (16.88%) |
+| Average retention, Month 1 | **6.07%** |
+| Average retention, Month 12 | **14.37%** |
+| Peak average retention | 15.15% at Month 10 |
+| Largest cohort | 2011-09 (68 customers) |
+| Best large cohort at Month 12 | 2011-11, 21% (62 customers) |
+
+- Retention does not decline steadily. It rises from about 6% to about 15% around Months 9 to 12, which points to a **yearly buying pattern**.
+- Cohorts with 1 to 2 customers (for example 2013-10) show 100% in the heatmap. These are noise and were excluded from conclusions.
+
+## Business Recommendations
+
+1. **Increase Month 1 repeat purchases.** Only 6.07% of new customers order again in their first month, so the store should send a second-order offer in weeks 3 to 4.
+2. **Time campaigns for Months 10 to 12.** Average retention rises from about 9.7% (Months 1 to 8) to about 14.4% (Months 9 to 12), so reminder and loyalty offers should go to customers who are 10 months past their first order.
+3. **Learn from the best cohort.** The 2011-11 cohort (62 customers) kept 21% of customers at Month 12, so the team should repeat the campaigns and products that brought them in.
+4. **Investigate the weakest large cohort.** The 2011-03 cohort (65 customers) had the lowest average retention at 7.18%, so the team should check its acquisition channel, product mix, and discounts.
+5. **Report cohort size with every retention %.** Cohorts with 1 to 2 customers can show 100% by chance, so decisions should rely on cohorts with at least 30 customers.
+
+## Tools & Functions Used
+Google Sheets: `MINIFS`, `DATE`, `YEAR`, `MONTH`, `DATEDIF`, `COUNTUNIQUEIFS`, `SORT`, `UNIQUE`, `FILTER`, `INDEX/MATCH`, `AVERAGE`, `TRANSPOSE`, `IFERROR`, Conditional Formatting (color scale), Line Chart.
+literals `{ }` for headers
 
