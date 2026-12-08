@@ -281,7 +281,9 @@ Google Sheets: `FILTER`, `SORT`, `UNIQUE`, `ARRAY_CONSTRAIN`, `SUMIFS`, `COUNTIF
 Google Sheets: `FILTER`, `SORT`, `UNIQUE`, `ARRAY_CONSTRAIN`, `SUMIFS`, `COUNTIFS`, `SUMIF`, `QUERY`, `IFERROR`, `DATE`, `YEAR`, array
 
 
-### Day 7: Cohort Retention Analysis (Retail / E-Commerce)
+
+
+## **Day 7: Cohort Retention Analysis (Retail / E-Commerce)**
 
 ## Business Problem / Objective
 Total sales can grow while customers quietly leave. This project measures **how many customers come back after their first purchase**, grouped by the month they joined (cohort), so a retail manager knows when to run retention campaigns.
