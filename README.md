@@ -326,5 +326,49 @@ Total sales can grow while customers quietly leave. This project measures **how 
 
 ## Tools & Functions Used
 Google Sheets: `MINIFS`, `DATE`, `YEAR`, `MONTH`, `DATEDIF`, `COUNTUNIQUEIFS`, `SORT`, `UNIQUE`, `FILTER`, `INDEX/MATCH`, `AVERAGE`, `TRANSPOSE`, `IFERROR`, Conditional Formatting (color scale), Line Chart.
+
+
 literals `{ }` for headers
 
+# **Day 8: Discount Sensitivity and What-If Modeling (Retail / E-Commerce)**
+
+## **Business Problem / Objective**
+Heavy discounts raise sales but can destroy profit. This project builds a what-if model to answer: **"If we cap discounts, how much does profit change, and how safe is it if customers buy less?"**
+
+**Dataset:** Superstore sales, 9,993 order lines. Current Sales ₹22,96,919, Profit ₹2,86,409, Margin 12.47%.
+
+
+## **Methodology**
+1. **Profit model:** inputs for Discount Cap and Volume Change, with outputs for New Sales, New Profit, New Margin and Profit Change. List value was derived as `Sales / (1 − Discount)`, and cost as `Sales − Profit`.
+2. **Model check:** with Cap = 100% and Volume = 0%, the model returned today's exact numbers.
+3. **One-variable Data Table:** tested caps from 0% to 100%.
+4. **Two-variable Data Table:** tested every cap against volume drops from 0% to −100%.
+5. **Scenario Manager:** compared Conservative (40%, −5%), Balanced (30%, −10%) and Aggressive (20%, −20%) plans.
+6. **Goal Seek:** found the cap needed for a profit target.
+7. **Break-even lift:** calculated how much extra volume an extra discount needs to keep today's profit.
+
+**Assumptions:** cost per line stays fixed, only lines above the cap are re-priced, and volume change applies to those lines.
+
+## **Key Findings**
+| Metric | Result |
+|---|---|
+| Lines with discount above 30% | 1,166 lines, total profit **−₹1,25,007** |
+| Cap 30%, volume 0% | Profit ₹4,32,855, margin 17.72% (+₹1,46,446) |
+| Cap 30%, volume −50% | Profit ₹4,22,135 (a fall of only ₹10,719 from 0% volume) |
+| Lowest profit in the whole grid | ₹2,86,409 (today's profit, no combination goes below it) |
+| Balanced scenario (30%, −10%) | Profit ₹4,30,711, margin 17.93% |
+| Goal Seek: profit target ₹4,00,000 | Cap ≈ 35.8% |
+| Break-even volume lift for +5% extra discount | +100% (sales must double) |
+
+- Discounts above 30% lose money overall, so capping them raises profit even when customers buy less.
+- Caps of 80% or more change nothing, because the highest discount in the data is 80%.
+
+## **Business Recommendations**
+1. **Cap discounts at 30%.** Lines above 30% lose ₹1,25,007 in total, and a 30% cap lifts profit by about ₹1.46 lakh.
+2. **Start with the Balanced plan.** It earns ₹4,30,711 and re-prices fewer lines than the Aggressive plan, which lowers the customer risk.
+3. **Test before a full rollout.** The model assumes customers do not leave completely, so the cap should be piloted in one region first.
+4. **Avoid extra blanket discounts.** A 5% extra discount needs sales to double to keep today's profit.
+5. **Track volume monthly.** If volume falls by more than the planned 10%, review the cap again.
+   
+## **Tools & Functions Used**
+Excel: `SUMPRODUCT`, named ranges, Data Table (one and two variables), Scenario Manager, Goal Seek, conditional formatting (color scale), charts.
