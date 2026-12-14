@@ -378,7 +378,7 @@ Excel: `SUMPRODUCT`, named ranges, Data Table (one and two variables), Scenario 
 **Workbook:** `day-10_executive-kpi-dashboard_excel.xlsx`
 **Data:** Superstore, 9,993 order lines (5,009 orders), 2011 to 2014
 
-![Dashboard](dashboard_2014.png)
+EXCEL/day-9_executive-kpi-dashboard_excel.xlsx
 
 ## Business questions
 1. How are sales and profit trending, and when do sales peak?
