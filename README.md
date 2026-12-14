@@ -372,3 +372,34 @@ Heavy discounts raise sales but can destroy profit. This project builds a what-i
    
 ## **Tools & Functions Used**
 Excel: `SUMPRODUCT`, named ranges, Data Table (one and two variables), Scenario Manager, Goal Seek, conditional formatting (color scale), charts.
+
+# Day 10: Executive KPI dashboard (Excel)
+
+**Workbook:** `day-10_executive-kpi-dashboard_excel.xlsx`
+**Data:** Superstore, 9,993 order lines (5,009 orders), 2011 to 2014
+
+![Dashboard](dashboard_2014.png)
+
+## Business questions
+1. How are sales and profit trending, and when do sales peak?
+2. Which categories, regions and states earn profit, and which lose it?
+
+## KPIs
+Total Sales, Total Profit, Profit Margin (total profit / total sales), Orders (distinct), Average Order Value, Average Discount, Loss-making lines.
+
+## How to use
+Click the Year, Region and Category slicers. Every card and chart updates together (hold Ctrl to select several values).
+
+## Key insights
+- Sales grew 52% from 483,966 (2011) to 733,947 (2014); overall margin is 12.5%.
+- Technology (145,455) and Office Supplies (122,491) earn most of the profit. Furniture earns 18,463, a 2.5% margin.
+- West has the best margin (14.9%), Central the weakest (7.9%).
+- Texas and Pennsylvania are top 5 states by sales but bottom 5 by profit.
+
+## Recommendation
+Review Furniture pricing and discounting in Central and Texas. Pilot a 30% discount cap (see Day 9). Limitation: 2011 to 2014 data only.
+
+## Tools used
+Excel 2019: Pivot tables, pivot charts, slicers, GETPIVOTDATA, helper columns, conditional formatting
+
+
