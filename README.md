@@ -373,9 +373,9 @@ Heavy discounts raise sales but can destroy profit. This project builds a what-i
 ## **Tools & Functions Used**
 Excel: `SUMPRODUCT`, named ranges, Data Table (one and two variables), Scenario Manager, Goal Seek, conditional formatting (color scale), charts.
 
-# Day 10: Executive KPI dashboard (Excel)
+# Day 09: Executive KPI dashboard (Excel)
 
-**Workbook:** `day-10_executive-kpi-dashboard_excel.xlsx`
+**Workbook:** `day-09_executive-kpi-dashboard_excel.xlsx`
 **Data:** Superstore, 9,993 order lines (5,009 orders), 2011 to 2014
 
 EXCEL/day-9_executive-kpi-dashboard_excel.xlsx
