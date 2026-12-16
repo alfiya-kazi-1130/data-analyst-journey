@@ -403,3 +403,50 @@ Review Furniture pricing and discounting in Central and Texas. Pilot a 30% disco
 Excel 2019: Pivot tables, pivot charts, slicers, GETPIVOTDATA, helper columns, conditional formatting
 
 
+
+
+# Day 10: Power Query (Excel)
+
+**Workbook:** `day-10_power-query_excel.xlsx`
+**Data:** messy orders file (1,030 rows), four yearly sales files (9,993 rows in total), a returns file (400 orders) and a region-manager list
+
+## Business questions
+1. Can I clean messy retail data once and refresh it automatically?
+2. How many order lines and how much revenue are affected by returns?
+3. Which region has the most loss-making lines?
+
+## 1. Basics
+- Loaded the messy CSV: 1,030 rows and 14 columns, with 10 blank rows.
+- `region` had 21 distinct values before cleaning: 20 messy spellings of the 4 regions, plus the blank rows.
+- Typed a word into the loaded table and refreshed. It disappeared, because refresh replays the query from the CSV. Changes belong in the query, not in the loaded table.
+
+## 2. Cleaning
+- Removed blank rows (1,030 to 1,020), trimmed spaces and capitalised names and regions. Regions fell to 4 values and customer names dropped from 667 to 538.
+- Converted sales typed as text (such as $1,234.56) to numbers: total sales 229,935.87 on the 1,020 rows.
+- Replaced 15 `N/A` profits with null, because a missing profit is unknown, not zero.
+- Converted text dates (09-11-2013) with the English (United Kingdom) locale, so 9 November is not read as 11 September.
+- Removed duplicates last, after the text was consistent: 1,020 rows became 1,000, with total sales of 223,828.00 and 538 customers placing 913 orders.
+
+## 3. Reshaping and calculating
+- Added `profit_margin`, `result` and `year` columns. Result counts: Profit 810, Loss 175, Unknown 15.
+- Rows by year: 2011 = 204, 2012 = 212, 2013 = 263, 2014 = 321.
+- Group By region (sales, rows): Central 57,180.21 (229), East 55,739.65 (269), South 34,878.56 (162), West 76,029.58 (340).
+- Central has the most loss-making lines (74 of 229, about 32%), while West has 35 of 340 (about 10%).
+
+## 4. Append and merge
+- Appended the four yearly files: 9,993 rows and total sales 2,296,919.49.
+- Left-merged returns on `order_id`: 805 lines (400 orders) were returned. That is 8.06% of lines and 189,693.07 of sales (8.26%). Damaged items account for 242 lines.
+- A Left Anti merge gave the 9,188 lines that were never returned.
+- Merged region managers: Anita Rao (Central) 501,239.89, Rahul Mehta (East) 678,499.87, Sara Khan (South) 391,721.90, Vikram Shah (West) 725,457.82.
+
+## 5. Refreshable pipeline
+- Built a chain: the CSV, then a `Clean_Orders` query, then a `Region_Summary` query, then a pivot table. The file path is stored in a `FilePath` parameter.
+- Refresh test: five new rows of 100.00 sales each gave 1,005 rows and total sales of 224,328.00 after Refresh All, with no manual cleaning. Removing the rows restored 1,000 rows and 223,828.00.
+
+## Key takeaways
+- Order matters in cleaning: trim and fix capitals before removing duplicates, or near-duplicates survive.
+- A left merge must keep the row count unchanged. Check it every time.
+- Never edit the loaded table by hand. Change the query.
+
+## Tools used
+Excel 2019: Power Query (Get and Transform), Remove Blank Rows, Trim, Capitalize Each Word, Replace Values and Replace Errors, Change Type with Locale, Remove Duplicates, Custom and Conditional columns, Group By, Append, Merge (Left Outer and Left Anti), Query Dependencies, parameters, Advanced Editor (M), pivot table
