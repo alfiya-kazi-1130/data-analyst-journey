@@ -256,5 +256,232 @@ day-12_SQL/
         ├── dql_l5_q3_profit_by_discount_band.png
         ├── dql_l5_q4_loss_lines_by_region.png
         └── dql_l5_q5_loss_percentage_by_category.png
+
+
+# SQL Day 3 (Day 13): Joins for Retail Returns Analysis
+
+## Business Problem
+Sales data alone doesn't show which orders came back or who is responsible for each region. This analysis joins a Superstore sales table (9,994 sales lines, 5,009 orders) with returns and region manager tables to measure returns without overstating sales.
+
+## Topics Covered
+
+| Lesson | Topic | Business question practised |
+|---|---|---|
+| L1 | `INNER JOIN` | Which orders were returned, and what were they worth? |
+| L2 | `LEFT JOIN` | Which orders were not returned, and what is the return rate by region? |
+| L3 | Join with `GROUP BY`, `HAVING` | Which reasons, states and sub-categories drive returns? |
+| L4 | Three-table join | How do managers compare on sales and returns? |
+| L5 | Join pitfalls | How can a join double count sales? |
+
+## Tools and SQL Used
+- **PostgreSQL 19** with pgAdmin; database `retail`, table `storesales`
+- Practice tables: `pq_returns`, `pq_region_managers`, `product_returns`
+- Joins: `INNER JOIN`, `LEFT JOIN`, three-table joins, joins to subqueries
+- Other: `COUNT(DISTINCT)`, `SUM`, `ROUND`, `GROUP BY`, `HAVING`
+
+## Methodology
+1. Matched sales lines to returns on `order_id` with `INNER JOIN`.
+2. Kept all sales with `LEFT JOIN` and used `IS NULL` to isolate orders never returned.
+3. Grouped returns by reason, state, category and sub-category.
+4. Added region managers with a second join to compare performance.
+5. Removed double counting by reducing each table to one row per order before joining.
+
+## Key Queries
+
+Order return rate by region:
+
+```sql
+SELECT s.region,
+       ROUND(100.0 * COUNT(DISTINCT p.order_id)
+             / COUNT(DISTINCT s.order_id), 2) AS order_return_rate
+FROM storesales AS s
+LEFT JOIN pq_returns AS p
+       ON p.order_id = s.order_id
+GROUP BY s.region
+ORDER BY order_return_rate DESC;
 ```
+
+Sales and refunds per order, without double counting:
+
+```sql
+SELECT s.order_id, s.total_sales, r.total_refund
+FROM (
+    SELECT order_id, SUM(sales) AS total_sales
+    FROM storesales
+    GROUP BY order_id) AS s
+INNER JOIN (
+    SELECT order_id, SUM(refund_amount) AS total_refund
+    FROM product_returns
+    GROUP BY order_id) AS r
+    ON s.order_id = r.order_id;
+```
+
+## Findings
+
+| Orders | Orders count | Sales | Profit |
+|---|---|---|---|
+| Returned | 400 | 189,693 | 22,691 |
+| Not returned | 4,609 | 2,107,508 | 263,706 |
+
+| Region | Manager | Total orders | Returned | Return rate | Total sales | Total profit |
+|---|---|---|---|---|---|---|
+| Central | Anita Rao | 1,175 | 110 | 9.36% | 501,240 | 39,706 |
+| South | Sara Khan | 822 | 74 | 9.00% | 391,722 | 46,749 |
+| East | Rahul Mehta | 1,401 | 103 | 7.35% | 678,781 | 91,523 |
+| West | Vikram Shah | 1,611 | 113 | 7.01% | 725,458 | 108,418 |
+
+| Return reason | Orders | Sales returned |
+|---|---|---|
+| Damaged | 123 | 44,949 |
+| Not Needed | 122 | 69,786 |
+| Wrong Item | 96 | 55,327 |
+| Late Delivery | 59 | 19,631 |
+
+- **Category:** return rates are close (Furniture 8.11%, Office Supplies 7.99%, Technology 7.97%).
+- **Sub-category:** 10 sub-categories are above 8%. The highest are Machines (11.61%), Fasteners (10.23%) and Appliances (9.53%).
+- **Returned sales:** Chairs lead (33,652), followed by Copiers (24,100) and Phones (23,451).
+- **States:** California (74), New York (46), Texas (43), Illinois (29) and Pennsylvania (21) have at least 20 returned orders.
+- **Join risk (practice table `product_returns`):** 2 order IDs appear twice, so a direct join reports sales of 3,962.31 instead of the correct 1,988.47, almost double.
+- **Data quality:** order CA-2013-138688 has a refund of 230.09 against sales of 14.62.
+
+## Recommendations
+1. **Start with Central**, which has the highest return rate and the lowest profit.
+2. **Check packing and handling**, as Damaged is the most common reason.
+3. **Review product descriptions and order picking** to reduce Wrong Item returns.
+4. **Investigate Machines first**, which has the highest sub-category return rate.
+5. **Aggregate before joining** in any report that combines sales with refunds.
+6. **Check refunds that exceed the order value**, starting with CA-2013-138688.
+
+## Repository Structure
+
+- [SQL scripts](day-13_sql-3_notes/)
+- [Query result screenshots](day-13_sql-day-3_Screenshots/)
+
+day-13_SQL/
+├── README.md
+├── day-13_sql-3_notes/
+│   ├── day-13-dql_L1_inner_join.sql
+│   ├── day-13-dql_L2_left_join.sql
+│   ├── day-13-dql_L3_join_with_groupby_having.sql
+│   ├── day-13-dql_L4_three_table_join.sql
+│   └── day-13-dql_L5_Join_pitfalls.sql
+└── day-13_sql-day-3_Screenshots/
+    ├── dql_l1_screenshots/
+    ├── dql_l2_screenshots/
+    ├── dql_l3_screenshots/
+    ├── dql_l4_screenshots/
+    └── dql_l5_screenshots/
+``````
 Database setup · debugging import errors · table design with constraints · safe data changes (backup first, check with `SELECT` before `UPDATE` or `DELETE`) · data-quality correction · filtering and counting with SQL
+
+# SQL Day 4 (Day 14): DQL for Retail Gap and Customer Analysis
+
+## Business Problem
+Ordinary sales reports only show what was sold. They hide regions with a target but no sales, categories that miss their target and customers who never buy a second category. This analysis uses SQL on a Superstore sales table (9,994 sales lines, 5,009 orders) to find those gaps.
+
+## Topics Covered
+
+| Lesson | Topic | Business question practised |
+|---|---|---|
+| L1 | `RIGHT JOIN`, `FULL JOIN` | Which regions are missing a manager or a target? |
+| L2 | Self join | Which products are bought together? |
+| L3 | `CROSS JOIN` | Where is nothing being sold? |
+| L4 | `UNION`, `UNION ALL` | How can separate results form one report? |
+| L5 | `INTERSECT`, `EXCEPT` | Which customers buy both categories, and which don't? |
+
+## Tools and SQL Used
+- **PostgreSQL 19** with pgAdmin; database `retail`, table `storesales`
+- Practice tables: `pq_returns`, `pq_region_managers`, `region_targets`
+- Joins: `RIGHT JOIN`, `FULL OUTER JOIN`, self join, `CROSS JOIN`, `LEFT JOIN`
+- Set operators: `UNION`, `UNION ALL`, `INTERSECT`, `EXCEPT`
+- Other: `COALESCE`, `COUNT(DISTINCT)`, `ROUND`, `GROUP BY`, subqueries
+
+## Methodology
+1. Compared the manager and target tables to find mismatched regions.
+2. Used self joins to pair products and sub-categories within the same order.
+3. Built every region and category combination with `CROSS JOIN`, then attached sales with `LEFT JOIN`.
+4. Stacked results into top and bottom lists, a grand total report and a returns summary.
+5. Compared customer lists with `INTERSECT` and `EXCEPT`.
+
+## Key Queries
+
+Category target against actual sales:
+
+```sql
+SELECT r.region,
+       c.category,
+       ROUND(r.sales_target::numeric / 3, 2) AS category_target,
+       ROUND(COALESCE(SUM(s.sales), 0)::numeric, 2) AS actual_sales,
+       ROUND(COALESCE(SUM(s.sales), 0)::numeric
+             - r.sales_target::numeric / 3, 2) AS gap
+FROM region_targets AS r
+CROSS JOIN (SELECT DISTINCT category FROM storesales) AS c
+LEFT JOIN storesales AS s
+       ON s.region = r.region
+      AND s.category = c.category
+GROUP BY r.region, c.category, r.sales_target
+ORDER BY r.region, c.category;
+```
+
+Customers who bought Furniture but never Technology:
+
+```sql
+SELECT COUNT(*) AS total_customers
+FROM (
+    SELECT customer_id FROM storesales WHERE category = 'Furniture'
+    EXCEPT
+    SELECT customer_id FROM storesales WHERE category = 'Technology'
+) AS furniture_only;
+```
+
+## Findings
+
+| Category | Total sales |
+|---|---|
+| Technology | 836,154 |
+| Furniture | 742,000 |
+| Office Supplies | 719,047 |
+
+| Central region | Target | Actual sales | Gap |
+|---|---|---|---|
+| Furniture | 183,333 | 163,797 | -19,536 |
+| Office Supplies | 183,333 | 167,026 | -16,307 |
+| Technology | 183,333 | 170,416 | -12,917 |
+
+- **Region gaps:** North has a target but no manager and no sales in any of the 17 sub-categories. South has a manager but no target.
+- **Top sub-categories:** Phones (330,007), Chairs (328,449) and Storage (223,844).
+- **Bottom sub-categories:** Fasteners (3,024), Labels (12,486) and Envelopes (16,476).
+- **Returns:** 400 of 5,009 orders (about 8%), worth 189,693 in sales.
+- **Cross-selling:** of 707 Furniture customers, 618 also bought Technology and 89 did not.
+
+## Recommendations
+1. **Check the North region** to confirm whether it is operating or its data is missing.
+2. **Set a target for South** so that its performance can be measured.
+3. **Review Furniture in Central first**, as it has the largest gap.
+4. **Send a Technology offer** to the 89 Furniture-only customers.
+5. **Break down returns** by reason and sub-category to decide what to fix first.
+
+*Category targets assume each region's target is split equally across the three categories.*
+
+## Repository Structure
+
+- [SQL scripts](day-14_sql-4_notes/)
+- [Query result screenshots](day-14_sql-day-4_Screenshots/)
+
+```text
+day-14_SQL/
+├── README.md
+├── day-14_sql-4_notes/
+│   ├── day-14-dql_L1_right_full_join.sql
+│   ├── day-14-dql_L2_self_join.sql
+│   ├── day-14-dql_L3_cross_join.sql
+│   ├── day-14-dql_L4_union.sql
+│   └── day-14-dql_L5_intersect_except.sql
+└── day-14_sql-day-4_Screenshots/
+    ├── dql_l1_screenshots/
+    ├── dql_l2_screenshots/
+    ├── dql_l3_screenshots/
+    ├── dql_l4_screenshots/
+    └── dql_l5_screenshots/
+```
+
