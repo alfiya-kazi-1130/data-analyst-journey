@@ -484,4 +484,111 @@ day-14_SQL/
     ├── dql_l4_screenshots/
     └── dql_l5_screenshots/
 ```
+# SQL Day 5 (Day 15): DQL with CASE WHEN for Retail Business Rules
 
+## Business Problem
+Raw sales rows do not say which orders lose money, how heavy discounting affects profit or which customers matter most. This analysis uses `CASE WHEN` on a Superstore sales table (9,994 sales lines, 5,009 orders) to turn business rules into labels and side-by-side reports.
+
+## Topics Covered
+
+| Lesson | Topic | Business question practised |
+|---|---|---|
+| L1 | `CASE WHEN` | How can each sales line be labelled? |
+| L2 | `CASE` with `GROUP BY` | How do discount bands compare? |
+| L3 | Conditional aggregation | Where are losses and returns concentrated? |
+| L4 | Pivot with `CASE` and `FILTER` | How do regions compare side by side? |
+| L5 | Business rules | Which targets, products and customers need action? |
+
+## Tools and SQL Used
+- **PostgreSQL 19** with pgAdmin; database `retail`, table `storesales`
+- Practice tables: `pq_returns`, `region_targets`
+- `CASE WHEN`, `SUM` and `COUNT` with `CASE`, `FILTER (WHERE ...)`
+- `GROUP BY`, `LEFT JOIN`, `COUNT(DISTINCT)`, `COALESCE`, `ROUND`, custom `ORDER BY`, subqueries
+
+## Methodology
+1. Labelled individual sales lines by profit, size, discount and delivery type.
+2. Grouped the labels to compare discount bands, order quantity and key states.
+3. Counted losses and returns with conditional aggregation.
+4. Built pivot reports for region, category, segment and ship mode.
+5. Applied business rules for target status, product action and customer tier.
+
+## Key Queries
+
+Sales and profit by discount band:
+
+```sql
+SELECT CASE
+           WHEN discount = 0 THEN 'None'
+           WHEN discount <= 0.2 THEN 'Low'
+           ELSE 'High'
+       END AS discount_band,
+       SUM(sales)  AS total_sales,
+       SUM(profit) AS total_profit
+FROM storesales
+GROUP BY discount_band;
+```
+
+Customer tiers:
+
+```sql
+SELECT customer_type, COUNT(*) AS customer_count
+FROM (
+    SELECT customer_id,
+           CASE
+               WHEN SUM(sales) >= 10000 THEN 'VIP'
+               WHEN SUM(sales) >= 2000 THEN 'Regular'
+               ELSE 'Occasional'
+           END AS customer_type
+    FROM storesales
+    GROUP BY customer_id
+) AS customers
+GROUP BY customer_type;
+```
+
+## Findings
+
+| Discount band | Sales | Profit | Margin |
+|---|---|---|---|
+| None | 1,087,908 | 320,988 | 29.5% |
+| Low (up to 20%) | 846,522 | 100,785 | 11.9% |
+| High (above 20%) | 362,770 | -135,376 | -37.3% |
+
+| Category | Sales lines | Loss lines | Loss % |
+|---|---|---|---|
+| Furniture | 2,121 | 714 | 33.66% |
+| Office Supplies | 6,026 | 886 | 14.70% |
+| Technology | 1,847 | 271 | 14.67% |
+
+- **Loss-making sub-categories:** Tables (-17,725), Bookcases (-3,473) and Supplies (-1,189).
+- **Tables by region:** East -11,025, South -4,623, Central -3,560, West +1,483.
+- **Returns by region (orders):** Central 9.4%, South 9.0%, East 7.4%, West 7.0%.
+- **Targets:** West and East achieved, Central missed and North has no sales.
+- **Customers:** 20 VIP, 420 Regular and 353 Occasional.
+
+## Recommendations
+1. **Require approval for discounts above 20%**, as this band loses money.
+2. **Fix Tables, starting in East**, by reviewing its discounts and pricing.
+3. **Investigate returns in Central and South**, which have the highest rates.
+4. **Protect the 20 VIP customers** with loyalty offers and move Regular customers up.
+
+## Repository Structure
+
+- [SQL scripts](day-15_sql-5_notes/)
+- [Query result screenshots](day-15_sql-day-5_Screenshots/)
+
+```text
+day-15_SQL/
+├── README.md
+├── day-15_sql-5_notes/
+│   ├── day-15-dql_L1_case_when.sql
+│   ├── day-15-dql_L2_case_group_by.sql
+│   ├── day-15-dql_L3_conditional_aggregation.sql
+│   ├── day-15-dql_L4_pivot_filter.sql
+│   └── day-15-dql_L5_case_business_rules.sql
+└── day-15_sql-day-5_Screenshots/
+    ├── dql_l1_screenshots/
+    ├── dql_l2_screenshots/
+    ├── dql_l3_screenshots/
+    ├── dql_l4_screenshots/
+    └── dql_l5_screenshots/
+```
