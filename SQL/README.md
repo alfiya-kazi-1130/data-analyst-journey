@@ -592,3 +592,103 @@ day-15_SQL/
     ├── dql_l4_screenshots/
     └── dql_l5_screenshots/
 ```
+
+# SQL Day 6 (Day 16): Handling Missing Data in Retail SQL
+
+## Business Problem
+Missing values can distort return rates, target achievement and averages without raising an error. This analysis uses SQL on a Superstore sales table (9,994 sales lines, 5,009 orders) to report returns, regional targets and profitability correctly when data is incomplete.
+
+## Topics Covered
+
+| Lesson | Topic | Business question practised |
+|---|---|---|
+| L1 | `IS NULL` | Which orders were never returned? |
+| L2 | `COALESCE` | How should gaps appear in a report? |
+| L3 | `NULLIF` | How can ratios avoid divide-by-zero errors? |
+| L4 | Type conversion | How can postal codes, dates and numbers be formatted correctly? |
+| L5 | NULL in aggregates and `CASE` | How do missing values change counts and averages? |
+
+## Tools and SQL Used
+- **PostgreSQL 19** with pgAdmin; database `retail`, table `storesales`
+- Practice tables: `pq_returns`, `pq_region_managers`, `region_targets`
+- NULL handling: `IS NULL`, `COALESCE`, `NULLIF`, `NULLS LAST`
+- Joins: `LEFT JOIN`, `RIGHT JOIN`, `FULL JOIN`
+- Other: `CAST`, `::`, `LPAD`, `CONCAT`, `COUNT`, `SUM`, `AVG`, `FILTER`, `CASE`, `GROUP BY`
+
+## Methodology
+1. Separated returned and non-returned sales lines with a `LEFT JOIN` and `IS NULL`.
+2. Combined managers and targets with a `FULL JOIN` to find gaps.
+3. Used `NULLIF` to protect ratios from divide-by-zero errors.
+4. Converted data types for postal codes, dates and shipping days.
+5. Compared averages with a missing target ignored and counted as zero.
+
+## Key Queries
+
+Target achievement by region:
+
+```sql
+SELECT r.region,
+       COALESCE(SUM(s.sales), 0) AS actual_sales,
+       ROUND(100.0 * COALESCE(SUM(s.sales), 0)
+             / NULLIF(r.sales_target, 0), 2) AS achievement_pct
+FROM storesales AS s
+RIGHT JOIN region_targets AS r
+       ON r.region = s.region
+GROUP BY r.region;
+```
+
+Order return rate by region:
+
+```sql
+SELECT s.region,
+       ROUND(100.0 * COUNT(DISTINCT CASE WHEN p.return_reason IS NOT NULL THEN s.order_id END)
+             / NULLIF(COUNT(DISTINCT s.order_id), 0), 2) AS return_rate
+FROM storesales AS s
+LEFT JOIN pq_returns AS p
+       ON p.order_id = s.order_id
+GROUP BY s.region;
+```
+
+## Findings
+
+| Area | Finding |
+|---|---|
+| Returns | 400 of 5,009 orders (about 8%), covering 805 of 9,994 sales lines |
+| Return reasons | Damaged (123) and Not Needed (122) are about 61% of returned orders |
+| Return rate | Highest in Central (9.36%), lowest in West (7.01%) |
+| Target achievement | East 104.43%, West 103.64%, Central 91.13%, North 0% (no sales) |
+| Data gaps | North has no manager; South has no target |
+| Profit margin | Tables -9% and Bookcases -3%; Paper 43% |
+| Loss-making lines | Highest share in Central (31.90%), lowest in West (9.93%) |
+| Discounts | Discounted Tables lines average 33.74% off |
+| Average target | 550,000 ignoring the missing value; 440,000 counting it as zero |
+
+## Recommendations
+1. **Review packaging and handling** to reduce damaged returns.
+2. **Test a lower discount limit on Tables** and track sales and margin.
+3. **Investigate Central** for its target shortfall, returns and loss-making lines.
+4. **Assign a manager to North** and set a target for South.
+5. **State how missing values are treated** in every report.
+
+*Target and sales periods were not confirmed to match, so achievement percentages are indicative.*
+
+## Repository Structure
+
+- [SQL scripts](day-16_sql-6_notes/)
+- [Query result screenshots](day-16_sql-day-6_Screenshots/)
+
+```text
+day-16_SQL/
+├── day-16_sql-6_notes/
+│   ├── day-16-dql_L1_null_basics.sql
+│   ├── day-16-dql_L2_coalesce.sql
+│   ├── day-16-dql_L3_nullif.sql
+│   ├── day-16-dql_L4_type_conversion.sql
+│   └── day-16-dql_L5_null_aggregates.sql
+└── day-16_sql-day-6_Screenshots/
+    ├── dql_l1_screenshots/
+    ├── dql_l2_screenshots/
+    ├── dql_l3_screenshots/
+    ├── dql_l4_screenshots/
+    └── dql_l5_screenshots/
+```
