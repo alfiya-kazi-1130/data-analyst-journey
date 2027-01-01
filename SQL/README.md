@@ -692,3 +692,98 @@ day-16_SQL/
     ├── dql_l4_screenshots/
     └── dql_l5_screenshots/
 ```
+# SQL Day 7 (Day 17): Date, Text and Calendar Analysis for Retail
+
+## Business Problem
+A retailer needs to know how sales change over time, how fast orders ship and which periods have no sales. The raw table stores dates as text and has no row for a day without sales. This analysis uses SQL date, text and series functions on a Superstore sales table (9,994 sales lines, 5,009 orders).
+
+## Topics Covered
+
+| Lesson | Topic | Business question practised |
+|---|---|---|
+| L1 | `EXTRACT` | Which years, quarters and months sell the most? |
+| L2 | `DATE_TRUNC`, `TO_CHAR` | What is the monthly and quarterly trend? |
+| L3 | Date arithmetic | How long does shipping take? |
+| L4 | Text functions | How can names and labels be cleaned and searched? |
+| L5 | `generate_series` | Which days or months have no sales? |
+
+## Tools and SQL Used
+- **PostgreSQL 19** with pgAdmin; database `retail`, table `storesales`
+- Dates: `EXTRACT`, `DATE_TRUNC`, `TO_CHAR`, date subtraction, `generate_series`, `::date`
+- Text: `UPPER`, `LENGTH`, `SPLIT_PART`, `CONCAT`, `ILIKE`, `TRIM`, `INITCAP`
+- Other: `LEFT JOIN`, `COALESCE`, `COUNT(DISTINCT)`, subqueries
+
+## Methodology
+1. Converted text dates to the `date` type.
+2. Built yearly, quarterly, monthly and weekday views.
+3. Measured shipping days by ship mode and the gap between each customer's orders.
+4. Cleaned and searched customer, location and product text.
+5. Created complete calendars so that empty days show as zero.
+
+## Key Queries
+
+Monthly sales with a complete calendar:
+
+```sql
+SELECT d::date AS month_start,
+       COALESCE(SUM(s.sales), 0) AS total_sales
+FROM generate_series(date '2011-01-01', date '2014-12-31',
+                     interval '1 month') AS d
+LEFT JOIN storesales AS s
+       ON d::date = DATE_TRUNC('month', s.order_date::date)
+GROUP BY d
+ORDER BY d;
+```
+
+Rolling 90-day sales:
+
+```sql
+SELECT SUM(sales) AS last_90_days_sales
+FROM storesales
+WHERE order_date::date >
+      (SELECT MAX(order_date::date) FROM storesales) - 90;
+```
+
+## Findings
+
+| Year | Sales | Profit | Orders |
+|---|---|---|---|
+| 2011 | 484,247 | 49,544 | 969 |
+| 2012 | 470,533 | 61,619 | 1,038 |
+| 2013 | 608,474 | 81,727 | 1,310 |
+| 2014 | 733,947 | 93,508 | 1,692 |
+
+- **Growth in 2014:** sales rose about 21% and profit about 14% over 2013.
+- **Season:** November (349,120) and December (332,177) are the strongest calendar months.
+- **Recent sales:** the last 90 days of data brought 277,076.
+- **Weekdays:** Friday had 918 orders and Sunday only 92.
+- **Shipping days:** Same Day 0.04, First Class 2.18, Second Class 3.24, Standard Class 5.01.
+- **Empty days:** January 2014 had 7 days without sales.
+
+## Recommendations
+1. **Plan stock and staff early** for November and December.
+2. **Find out why profit grew more slowly than sales** in 2014, starting with discounts.
+3. **Test a weekend offer**, as Sunday orders are very low.
+4. **Track shipping days against these averages** to catch late orders.
+
+## Repository Structure
+
+- [SQL scripts](day-17_sql-7_notes/)
+- [Query result screenshots](day-17_sql-day-7_Screenshots/)
+
+```text
+day-17_SQL/
+├── README.md
+├── day-17_sql-7_notes/
+│   ├── day-17-dql_L1_date_parts.sql
+│   ├── day-17-dql_L2_date_trunc_to_char.sql
+│   ├── day-17-dql_L3_date_arithmetic.sql
+│   ├── day-17-dql_L4_text_functions.sql
+│   └── day-17-dql_L5_generate_series.sql
+└── day-17_sql-day-7_Screenshots/
+    ├── dql_l1_screenshots/
+    ├── dql_l2_screenshots/
+    ├── dql_l3_screenshots/
+    ├── dql_l4_screenshots/
+    └── dql_l5_screenshots/
+```
