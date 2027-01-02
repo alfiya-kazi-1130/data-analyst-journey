@@ -787,3 +787,58 @@ day-17_SQL/
     ├── dql_l4_screenshots/
     └── dql_l5_screenshots/
 ```
+# Retail SQL Analytics: Day 18 (Subqueries and Query Execution Order)
+
+**Platform:** PostgreSQL 19 · pgAdmin 4
+**Dataset:** Superstore retail sales (`storesales`, 9,994 order lines), with `pq_returns` and `region_targets`
+
+---
+
+## 1. Business Problem / Objective
+
+Many retail questions need one result before another can be answered, such as comparing each sale with the average or finding customers who never returned an order. The objective was to answer these questions with subqueries and to understand the order in which SQL runs a query.
+
+## 2. Tools & Queries Used
+
+| Lesson | Technique | Business use | Queries |
+|---|---|---|---|
+| L1 | Scalar subquery | Compare with average, maximum and total | [SQL](../day-18_SQL/day-18_SQL_lessons/day-18-dql_L1_scalar_subquery.sql) |
+| L2 | `IN`, `NOT IN` | Returned orders and category buyers | [SQL](../day-18_SQL/day-18_SQL_lessons/day-18-dql_L2_in_not_in.sql) |
+| L3 | Subquery in `FROM` | Order value and customer groups | [SQL](../day-18_SQL/day-18_SQL_lessons/day-18-dql_L3_subquery_in_from.sql) |
+| L4 | `EXISTS`, `NOT EXISTS` | Find what exists or is missing | [SQL](../day-18_SQL/day-18_SQL_lessons/day-18-dql_L4_exists.sql) |
+| L5 | `WHERE`, `HAVING`, execution order | Filter rows and groups correctly | [SQL](../day-18_SQL/day-18_SQL_lessons/day-18-dql_L5_order_of_execution.sql) |
+
+## 3. Methodology & Key Steps
+
+1. Used single-value subqueries to compare order lines with the average and maximum sale, and to calculate each category's share of sales.
+2. Matched sales against the returns table with `IN` and `EXISTS`.
+3. Totalled sales per order and per customer first, then summarised those totals in an outer query.
+4. Used `NOT EXISTS` to find a target region without sales and customers without returns.
+5. Filtered rows with `WHERE` and groups with `HAVING`. A column alias cannot be used in `WHERE`, because `WHERE` runs before `SELECT`.
+
+## 4. Quantified Findings
+
+| Area | Finding |
+|---|---|
+| Sales lines | 2,360 lines (23.6%) are above the average line sale. The largest line is 22,638.48. |
+| Category share | Technology 36.4%, Furniture 32.3%, Office Supplies 31.3%. |
+| Returns | 400 of 5,009 orders (8.0%) were returned, worth about 189,693 in sales (8.3%). |
+| Order value | The average order is 458.61, and 1,379 orders are above it. |
+| Customers | The average customer spent 2,896.85. By orders placed: 99 placed 1–3, 453 placed 4–7 and 241 placed 8 or more. |
+| Loyalty | 25 customers have more than 10 orders and over 5,000 in sales. |
+| Cross-selling | 618 customers bought both Technology and Furniture. 89 bought Furniture but never Technology. |
+| Season | November is the best month across all years (349,120). |
+| Targets | The North region has a target but no sales. |
+| 2014 | Phones is the only sub-category with sales above 100,000. |
+
+## 5. Actionable Retail Recommendations
+
+1. The returns team should record return reasons and review the products in returned orders, because returns account for about 8% of sales.
+2. The marketing team should offer Technology products to the 89 customers who have bought Furniture but no Technology.
+3. The store should reward the 25 high-value repeat customers to help keep their business.
+4. Inventory and staffing plans should be ready before November, which is the strongest sales month.
+5. Management should check whether the North region target is an error or a market that has not been served yet.
+
+---
+
+[View result screenshots](../day-18_SQL/day-18_SQL_Screenshots/)
